@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="description"
+        content="We introduce PressureSLAT that can reconstruct 3D pressure fields from a single RGB image, enabling safety-aware planning for robots by reasoning about physical contact costs rather than geometry alone.">
+  <meta name="keywords" content="PressureSLAT, contact pressure, robot planning">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PressureSLAT: Monocular Reconstruction of 3D Pressure Fields</title>
+
+  <link href="./static/css/fonts.css"
+        rel="stylesheet">
+
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-carousel.min.css">
+  <link rel="stylesheet"
+        href="./static/css/academicons.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+
+  <script defer src="./static/js/fontawesome.all.min.js"></script>
+  <script src="./static/js/bulma-carousel.min.js"></script>
+  <script defer src="./static/js/index.js"></script>
+  <style>
+    video { display: block; border-radius: 10px; }
+    .teaser > .container { width: 100%; }
+    #overview { width: 100%; aspect-ratio: 16 / 9; height: auto; }
+    video + figcaption, .results-carousel video + p { padding-top: .35rem; }
+    .results-carousel video + p { padding-bottom: .35rem; }
+    @font-face {
+      font-family: "Noto Sans Tau";
+      src: url(data:font/ttf;base64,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) format("truetype");
+      font-weight: 500;
+      unicode-range: U+03C4;
+    }
+    var.tau { font-family: "Noto Sans Tau", "Noto Sans", sans-serif; font-style: oblique 9deg; font-size: 1.04em; font-weight: 500; line-height: 1; }
+    .publication-authors a[aria-disabled] { cursor: pointer; }
+  </style>
+</head>
+<body>
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-1 is-size-3-mobile publication-title">PressureSLAT: Monocular Reconstruction of 3D Pressure Fields</h1>
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><a href="https://pavanmantripragada.github.io/">Pavan Mantripragada</a></span>,
+            <span class="author-block"><a role="link" aria-disabled="true" tabindex="0">Siddhant Deshmukh</a></span>,
+            <span class="author-block"><a href="https://scholar.google.com/citations?user=3kjVPtcAAAAJ&amp;hl=en">Eadom Dessalene</a></span>,
+            <span class="author-block"><a role="link" aria-disabled="true" tabindex="0">Manas Desai</a></span>,
+            <span class="author-block"><a href="https://scholar.google.com/citations?user=7QmEsOwAAAAJ&amp;hl=en">Yiannis Aloimonos</a></span>
+          </div>
+          <div class="is-size-5 publication-authors">University of Maryland, College Park</div>
+          <div class="column is-10 is-offset-1">
+            <p class="subtitle"><strong>TL;DR:</strong> We introduce PressureSLAT that can reconstruct 3D pressure fields from a single RGB image, enabling safety-aware planning for robots by reasoning about physical contact costs rather than geometry alone.</p>
+          </div>
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <!-- PDF Link. -->
+              <span class="link-block">
+                <a href="./static/PressureSLAT.pdf"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="fas fa-file-pdf"></i>
+                  </span>
+                  <span>Paper</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a id="arxiv" role="link" aria-disabled="true" title="arXiv link forthcoming"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="ai ai-arxiv"></i>
+                  </span>
+                  <span>arXiv</span>
+                </a>
+              </span>
+              <!-- Code Link. -->
+              <span class="link-block">
+                <a id="code" role="link" aria-disabled="true" title="Code forthcoming"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="fab fa-github"></i>
+                  </span>
+                  <span>Code</span>
+                  </a>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body has-text-centered">
+      <video id="overview" width="1280" height="720" controls playsinline preload="none"
+             poster="./static/videos/overview_video.jpg" aria-label="PressureSLAT overview video">
+        <source src="./static/videos/overview_video-web.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+</section>
+<main>
+<section class="section" id="abstract">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3 has-text-centered">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>Robots operating in the real world must safely plan through environments that deform, yield, and reconfigure under contact, creating the need for 3D representations that extend beyond static geometric occupancy. Safe planning in such settings requires predicting not only where contact may occur, but also what pressure that contact will produce. We present a method for estimating dense 3D contact-pressure fields from a single RGB image. Our approach collects pressure supervision through tactile interaction and trains a monocular reconstruction model to predict the expected pressure a robot would experience at each 3D location, enabling vision-based anticipation of contact pressure without online physical interaction. Unlike material-property estimators that predict latent quantities such as stiffness, density, or elasticity, our representation directly provides the task-level signal used for safety-aware planning. When integrated with an off-the-shelf path planner, predicted pressure fields allow a robot to avoid regions expected to exceed a pressure threshold while routing through low-pressure regions.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Safety-Aware Planning</h2>
+    <div class="content has-text-justified">
+      <p>To our knowledge, PressureSLAT is the first method to guide robot motion using a dense 3D contact-pressure field predicted from a single RGB image and trained on real, spatially aligned tactile measurements.</p>
+      <p>We demonstrate this by repurposing an off-the-shelf RRT* planner to avoid regions where the estimated pressure exceeds a normalized limit <var class="tau">τ</var>. During execution, a GelSight sensor measures contact pressure. The robot stops if the reading exceeds <var class="tau">τ</var>.</p>
+    </div>
+    <h3 class="title is-4 has-text-centered">One pressure limit, different paths</h3>
+    <div class="columns is-centered"><div class="column is-one-third has-text-centered"><figure><video width="100%" muted loop playsinline controls preload="none" poster="./static/videos/leaves.jpg" data-src="./static/videos/leaves.mp4" aria-label="Leaves (pass through)"></video><figcaption class="has-text-centered">Leaves<br>(pass through)</figcaption></figure></div><div class="column is-one-third has-text-centered"><figure><video width="100%" muted loop playsinline controls preload="none" poster="./static/videos/stem.jpg" data-src="./static/videos/stem.mp4" aria-label="Stem (detour)"></video><figcaption class="has-text-centered">Stem<br>(detour)</figcaption></figure></div><div class="column is-one-third has-text-centered"><figure><video width="100%" muted loop playsinline controls preload="none" poster="./static/videos/pot.jpg" data-src="./static/videos/pot.mp4" aria-label="Pot (detour)"></video><figcaption class="has-text-centered">Pot<br>(detour)</figcaption></figure></div></div>
+<div class="columns is-centered"><div class="column is-one-third has-text-centered"><figure><video width="100%" muted loop playsinline controls preload="none" poster="./static/videos/light.jpg" data-src="./static/videos/light.mp4" aria-label="Light object (push aside)"></video><figcaption class="has-text-centered">Light object<br>(push aside)</figcaption></figure></div><div class="column is-one-third has-text-centered"><figure><video width="100%" muted loop playsinline controls preload="none" poster="./static/videos/heavy.jpg" data-src="./static/videos/heavy.mp4" aria-label="Heavy object (detour)"></video><figcaption class="has-text-centered">Heavy object<br>(detour)</figcaption></figure></div></div>
+    <p class="has-text-centered mt-4">At <var class="tau">τ</var> = 0.20, the robot brushes through leaves and pushes a light object aside. It steers around the stem, pot and heavy object. All five trials stay within the limit.</p>
+  </div>
+</section>
+<section class="hero is-light is-small">
+  <div class="hero-body">
+    <div class="container">
+      <h3 class="title is-4 has-text-centered">More demos at <var class="tau">τ</var> = 0.20</h3>
+      <div id="results-carousel" class="carousel results-carousel" aria-label="Additional robot trials" tabindex="0">
+        <div class="item"><video width="100%" muted loop playsinline controls preload="none" poster="./static/videos/plant-9.jpg" data-src="./static/videos/plant-9.mp4" aria-label="Plant"></video><p class="is-size-6 has-text-centered">Plant</p></div>
+<div class="item"><video width="100%" muted loop playsinline controls preload="none" poster="./static/videos/plant-8.jpg" data-src="./static/videos/plant-8.mp4" aria-label="Plant"></video><p class="is-size-6 has-text-centered">Plant</p></div>
+<div class="item"><video width="100%" muted loop playsinline controls preload="none" poster="./static/videos/plant-7.jpg" data-src="./static/videos/plant-7.mp4" aria-label="Plant"></video><p class="is-size-6 has-text-centered">Plant</p></div>
+<div class="item"><video width="100%" muted loop playsinline controls preload="none" poster="./static/videos/plant-12.jpg" data-src="./static/videos/plant-12.mp4" aria-label="Plant"></video><p class="is-size-6 has-text-centered">Plant</p></div>
+<div class="item"><video width="100%" muted loop playsinline controls preload="none" poster="./static/videos/plant-10.jpg" data-src="./static/videos/plant-10.mp4" aria-label="Plant"></video><p class="is-size-6 has-text-centered">Plant</p></div>
+<div class="item"><video width="100%" muted loop playsinline controls preload="none" poster="./static/videos/plant-3.jpg" data-src="./static/videos/plant-3.mp4" aria-label="Plant"></video><p class="is-size-6 has-text-centered">Plant</p></div>
+<div class="item"><video width="100%" muted loop playsinline controls preload="none" poster="./static/videos/plant-2.jpg" data-src="./static/videos/plant-2.mp4" aria-label="Plant"></video><p class="is-size-6 has-text-centered">Plant</p></div>
+<div class="item"><video width="100%" muted loop playsinline controls preload="none" poster="./static/videos/plant-1.jpg" data-src="./static/videos/plant-1.mp4" aria-label="Plant"></video><p class="is-size-6 has-text-centered">Plant</p></div>
+<div class="item"><video width="100%" muted loop playsinline controls preload="none" poster="./static/videos/plant-6.jpg" data-src="./static/videos/plant-6.mp4" aria-label="Plant"></video><p class="is-size-6 has-text-centered">Plant</p></div>
+<div class="item"><video width="100%" muted loop playsinline controls preload="none" poster="./static/videos/plant-5.jpg" data-src="./static/videos/plant-5.mp4" aria-label="Plant"></video><p class="is-size-6 has-text-centered">Plant</p></div>
+<div class="item"><video width="100%" muted loop playsinline controls preload="none" poster="./static/videos/plant-4.jpg" data-src="./static/videos/plant-4.mp4" aria-label="Plant"></video><p class="is-size-6 has-text-centered">Plant</p></div>
+<div class="item"><video width="100%" muted loop playsinline controls preload="none" poster="./static/videos/light-1.jpg" data-src="./static/videos/light-1.mp4" aria-label="Light object"></video><p class="is-size-6 has-text-centered">Light object</p></div>
+<div class="item"><video width="100%" muted loop playsinline controls preload="none" poster="./static/videos/light-4.jpg" data-src="./static/videos/light-4.mp4" aria-label="Light object"></video><p class="is-size-6 has-text-centered">Light object</p></div>
+<div class="item"><video width="100%" muted loop playsinline controls preload="none" poster="./static/videos/light-2.jpg" data-src="./static/videos/light-2.mp4" aria-label="Light object"></video><p class="is-size-6 has-text-centered">Light object</p></div>
+<div class="item"><video width="100%" muted loop playsinline controls preload="none" poster="./static/videos/light-3.jpg" data-src="./static/videos/light-3.mp4" aria-label="Light object"></video><p class="is-size-6 has-text-centered">Light object</p></div>
+<div class="item"><video width="100%" muted loop playsinline controls preload="none" poster="./static/videos/heavy-1.jpg" data-src="./static/videos/heavy-1.mp4" aria-label="Heavy object"></video><p class="is-size-6 has-text-centered">Heavy object</p></div>
+<div class="item"><video width="100%" muted loop playsinline controls preload="none" poster="./static/videos/heavy-2.jpg" data-src="./static/videos/heavy-2.mp4" aria-label="Heavy object"></video><p class="is-size-6 has-text-centered">Heavy object</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="section">
+  <div class="container is-max-desktop">
+    <h3 class="title is-4 has-text-centered">Same stem, different pressure limits</h3>
+    <div class="columns is-centered"><div class="column is-one-third has-text-centered"><figure><video width="100%" muted loop playsinline controls preload="none" poster="./static/videos/plant-11.jpg" data-src="./static/videos/plant-11.mp4" aria-label="τ = 0.05 Success"></video><figcaption class="has-text-centered"><var class="tau">τ</var> = 0.05<br><strong class="has-text-success-dark">Success</strong></figcaption></figure></div><div class="column is-one-third has-text-centered"><figure><video width="100%" muted loop playsinline controls preload="none" poster="./static/videos/stem-010.jpg" data-src="./static/videos/stem-010.mp4" aria-label="τ = 0.10 Success"></video><figcaption class="has-text-centered"><var class="tau">τ</var> = 0.10<br><strong class="has-text-success-dark">Success</strong></figcaption></figure></div><div class="column is-one-third has-text-centered"><figure><video width="100%" muted loop playsinline controls preload="none" poster="./static/videos/stem-020.jpg" data-src="./static/videos/stem-020.mp4" aria-label="τ = 0.20 Success"></video><figcaption class="has-text-centered"><var class="tau">τ</var> = 0.20<br><strong class="has-text-success-dark">Success</strong></figcaption></figure></div></div>
+<div class="columns is-centered"><div class="column is-one-third has-text-centered"><figure><video width="100%" muted loop playsinline controls preload="none" poster="./static/videos/stem-035.jpg" data-src="./static/videos/stem-035.mp4" aria-label="τ = 0.35 Failure"></video><figcaption class="has-text-centered"><var class="tau">τ</var> = 0.35<br><strong class="has-text-danger-dark">Failure</strong></figcaption></figure></div><div class="column is-one-third has-text-centered"><figure><video width="100%" muted loop playsinline controls preload="none" poster="./static/videos/stem-050.jpg" data-src="./static/videos/stem-050.mp4" aria-label="τ = 0.50 Failure"></video><figcaption class="has-text-centered"><var class="tau">τ</var> = 0.50<br><strong class="has-text-danger-dark">Failure</strong></figcaption></figure></div></div>
+    <p class="has-text-centered mt-4">Raising <var class="tau">τ</var> lets the robot move closer to the same stem. At 0.35 and 0.50, PressureSLAT underestimates contact pressure. The sensor reading exceeds the limit and the robot stops.</p>
+  </div>
+</section>
+
+<section class="section" id="figure-5">
+  <div class="container is-max-desktop has-text-centered">
+    <h2 class="title is-3">Pressure Field Reconstruction Results</h2>
+    <figure>
+      <a href="./static/images/figure5.png"><img loading="lazy" width="1147" height="885" src="./static/images/figure5.png" alt="RGB inputs and predicted pressure fields for light and heavy objects and plants, compared with tactile ground truth."></a>
+      <figcaption>Red indicates high pressure and pale blue indicates low pressure. From one image, PressureSLAT better separates light from heavy objects than VOMP-2D and preserves the contrast between leaves and pots. VOMP uses 3D inputs. GT denotes ground truth.</figcaption>
+    </figure>
+  </div>
+  <div class="container is-max-desktop">
+<div class="table-container" tabindex="0"><table class="table is-fullwidth is-striped has-text-centered" aria-describedby="caption-1"><thead><tr><th scope="col" rowspan="2">Method</th><th scope="col" rowspan="2">Input</th><th scope="colgroup" colspan="3">Seen objects</th><th scope="colgroup" colspan="3">Unseen objects</th></tr><tr><th scope="col">MSE ↓</th><th scope="col">Sp. ↑</th><th scope="col">AP ↑</th><th scope="col">MSE ↓</th><th scope="col">Sp. ↑</th><th scope="col">AP ↑</th></tr></thead><tbody>
+<tr><th scope="row" class="has-text-left">SBML</th><td>3D</td><td>0.0116</td><td>0.22</td><td>0.17</td><td>0.0475</td><td>0.08</td><td>0.05</td></tr>
+<tr><th scope="row" class="has-text-left">Pixie</th><td>3D</td><td>0.0016</td><td>0.79</td><td>0.91</td><td>0.0192</td><td>0.50</td><td>0.53</td></tr>
+<tr><th scope="row" class="has-text-left">VOMP</th><td>3D</td><td>0.0023</td><td>0.68</td><td>0.79</td><td>0.0153</td><td>0.60</td><td>0.54</td></tr>
+<tr><th scope="row" class="has-text-left">SBML-2D</th><td>2D</td><td>0.0572</td><td>0.14</td><td>0.10</td><td>0.1260</td><td>0.07</td><td>0.02</td></tr>
+<tr><th scope="row" class="has-text-left">VOMP-2D</th><td>2D</td><td>0.0422</td><td>0.39</td><td>0.34</td><td>0.0598</td><td>0.30</td><td>0.20</td></tr>
+<tr><th scope="row" class="has-text-left">Cupid+Uniform (1.0)</th><td>2D</td><td>0.9034</td><td>NA</td><td>0.08</td><td>0.8668</td><td>NA</td><td>0.06</td></tr>
+<tr><th scope="row" class="has-text-left">Cupid+Part-Level</th><td>2D</td><td>0.0481</td><td>0.23</td><td>0.12</td><td>0.0501</td><td>0.26</td><td>0.17</td></tr>
+<tr><th scope="row" class="has-text-left">PressureSLAT</th><td><strong>2D</strong></td><td><strong>0.0284</strong></td><td><strong>0.52</strong></td><td><strong>0.58</strong></td><td><strong>0.0337</strong></td><td><strong>0.32</strong></td><td><strong>0.38</strong></td></tr>
+</tbody></table></div><p class="has-text-centered" id="caption-1">PressureSLAT leads all single-image methods on both splits. On unseen objects, PressureSLAT improves high-pressure detection AP by 90% over VOMP-2D. MSE measures mean squared error, Sp. is Spearman correlation and AP is area under the precision–recall curve at <var class="tau">τ</var> = 0.50.</p></div>
+
+<section class="section" id="table-4"><div class="container is-max-desktop"><h2 class="title is-3 has-text-centered">Safety-Aware Planning Results</h2>
+<div class="table-container" tabindex="0"><table class="table is-fullwidth is-striped has-text-centered" aria-describedby="caption-4"><thead><tr><th scope="col" rowspan="2">Target region</th><th scope="colgroup" colspan="2"><var class="tau">τ</var> = 0.05</th><th scope="colgroup" colspan="2"><var class="tau">τ</var> = 0.10</th><th scope="colgroup" colspan="2"><var class="tau">τ</var> = 0.20</th><th scope="colgroup" colspan="2"><var class="tau">τ</var> = 0.35</th><th scope="colgroup" colspan="2"><var class="tau">τ</var> = 0.50</th></tr><tr><th scope="col">Length</th><th scope="col">Success</th><th scope="col">Length</th><th scope="col">Success</th><th scope="col">Length</th><th scope="col">Success</th><th scope="col">Length</th><th scope="col">Success</th><th scope="col">Length</th><th scope="col">Success</th></tr></thead><tbody>
+<tr><th scope="row" class="has-text-left">Light objects</th><td>1.35</td><td>100%</td><td>1.19</td><td>100%</td><td>1.00</td><td>100%</td><td>1.00</td><td>100%</td><td>1.00</td><td>100%</td></tr>
+<tr><th scope="row" class="has-text-left">Plant leaves</th><td>1.35</td><td>100%</td><td>1.28</td><td>100%</td><td>1.12</td><td>96%</td><td>1.00</td><td>94%</td><td>1.00</td><td>94%</td></tr>
+<tr><th scope="row" class="has-text-left">Heavy objects</th><td>1.46</td><td>100%</td><td>1.45</td><td>100%</td><td>1.28</td><td>68%</td><td>1.26</td><td>44%</td><td>1.22</td><td>32%</td></tr>
+<tr><th scope="row" class="has-text-left">Plant stems</th><td>1.30</td><td>100%</td><td>1.29</td><td>100%</td><td>1.23</td><td>90%</td><td>1.22</td><td>72%</td><td>1.22</td><td>44%</td></tr>
+<tr><th scope="row" class="has-text-left">Plant pots</th><td>1.44</td><td>100%</td><td>1.44</td><td>100%</td><td>1.45</td><td>100%</td><td>1.43</td><td>100%</td><td>1.44</td><td>100%</td></tr>
+</tbody></table></div><p class="has-text-centered" id="caption-4">Length is relative to the straight path. Success means measured pressure never exceeded <var class="tau">τ</var>. At <var class="tau">τ</var> = 0.20, light objects allow direct paths with 100% success. At <var class="tau">τ</var> = 0.50, success falls to 32% for heavy objects and 44% for stems.</p></div></section>
+
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title">BibTeX</h2>
+    <pre><code>% Citation coming soon.</code></pre>
+  </div>
+</section>
+</main>
+<footer class="footer">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-8 content has-text-centered">
+        <p>Website adapted from the <a href="https://github.com/nerfies/nerfies.github.io">Nerfies template</a> under <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+      </div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

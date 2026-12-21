@@ -1,0 +1,13 @@
+# Local 4K source video. The site uses overview_video-web.mp4.
+/static/videos/overview_video.mp4
+
+# Library files unused by the site.
+/static/css/bulma-slider.min.css
+/static/css/fontawesome.all.min.css
+/static/fonts/castoro.ttf
+/static/js/bulma-slider.min.js
+
+# Local OS files.
+.DS_Store
+Thumbs.db
+Desktop.ini
